@@ -59,7 +59,7 @@ checksum = "812e12b5285cc515a9c72a5c1d3b6d46a19dac5acfef5265968c166106e31dd3"
 [[package]]
 name = "buoyant"
 version = "0.7.0-alpha.0"
-source = "git+https://github.com/zabackary/buoyant.git?branch=patch#79104081f45dec3cc7e62adac5adebef642f1337"
+source = "git+https://github.com/riley-williams/buoyant.git?branch=animation-tracking#1130431df1b2a7de81d4c469f37843fb25d7d1bd"
 dependencies = [
  "embedded-graphics",
  "embedded-graphics-core",
@@ -826,7 +826,7 @@ dependencies = [
 [[package]]
 name = "vexide-embedded-graphics"
 version = "0.1.0"
-source = "git+https://github.com/zabackary/vexide-embedded-graphics.git?branch=patch%2Fvexide-0.8.0#e1553602ec9c8c56c5461b82b7d8dd70d7bd2aa8"
+source = "git+https://github.com/vexide/vexide-embedded-graphics.git?branch=main#a19c3577a4cffe0d161b6c346cc846e7f17422d0"
 dependencies = [
  "embedded-graphics-core",
  "vex-sdk",
