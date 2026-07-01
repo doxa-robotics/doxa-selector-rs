@@ -28,7 +28,7 @@
           buildInputs = [
             cargo-v5'
             pkgs.cargo-binutils
-            pkgs.slint-lsp
+            pkgs.pkgs.llvmPackages_latest.llvm
             (rustToolchain.override {
               extensions = [
                 "rust-analyzer"
