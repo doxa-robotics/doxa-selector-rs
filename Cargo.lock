@@ -59,7 +59,7 @@ checksum = "812e12b5285cc515a9c72a5c1d3b6d46a19dac5acfef5265968c166106e31dd3"
 [[package]]
 name = "buoyant"
 version = "0.7.0-alpha.0"
-source = "git+https://github.com/riley-williams/buoyant.git?branch=animation-tracking#1130431df1b2a7de81d4c469f37843fb25d7d1bd"
+source = "git+https://github.com/riley-williams/buoyant.git?rev=f2f49deb221f1a2d8d601061f346708cc7bb3ed1#f2f49deb221f1a2d8d601061f346708cc7bb3ed1"
 dependencies = [
  "embedded-graphics",
  "embedded-graphics-core",

@@ -13,7 +13,7 @@ compress = true
 
 [dependencies]
 vexide = "0.8.0"
-buoyant = { git = "https://github.com/riley-williams/buoyant.git", branch = "animation-tracking", features = [
+buoyant = { git = "https://github.com/riley-williams/buoyant.git", rev = "f2f49deb221f1a2d8d601061f346708cc7bb3ed1", features = [
   "embedded-graphics",
   "std",
 ] }
