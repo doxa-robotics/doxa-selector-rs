@@ -3,7 +3,9 @@ name = "doxa-selector"
 version = "0.3.0"
 edition = "2021"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[features]
+default = []
+inline-images = []
 
 # These fields configure default behavior for uploads with `cargo v5`.
 [package.metadata.v5]
