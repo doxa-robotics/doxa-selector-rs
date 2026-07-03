@@ -42,18 +42,18 @@ impl Default for CardStyle {
     }
 }
 
-pub fn card<'a, C: 'a, OnTapFn>(
-    label: &'a str,
+pub fn card<C, OnTapFn>(
+    label: &'static str,
     style: CardStyle,
     on_tap: OnTapFn,
-) -> impl View<color::Color, C> + 'a
+) -> impl View<color::Color, C>
 where
-    OnTapFn: Fn(&mut C) + 'a,
+    OnTapFn: Fn(&mut C),
 {
-    Button::new(on_tap, move |is_pressed: bool| {
+    Button::new(on_tap, move |button_state| {
         ZStack::new((
             RoundedRectangle::new(style.radius)
-                .foreground_color(if is_pressed {
+                .foreground_color(if button_state.is_pressed() {
                     style.background_pressed
                 } else {
                     style.background
@@ -63,16 +63,22 @@ where
                     style.border_color,
                     RoundedRectangle::new(style.radius + style.border_width as u16),
                 )
-                .scale_effect(if is_pressed { 0.9 } else { 1.0 }, UnitPoint::center())
-                .animated(Animation::ease_out(style.animation_duration), is_pressed),
+                .scale_effect(
+                    if button_state.is_pressed() { 0.9 } else { 1.0 },
+                    UnitPoint::center(),
+                )
+                .animated(
+                    Animation::ease_out(style.animation_duration),
+                    button_state.is_pressed(),
+                ),
             Text::new(label, &*font::MONTSERRAT)
                 .with_font_size(style.font_size)
-                .foreground_color(if is_pressed {
+                .foreground_color(if button_state.is_pressed() {
                     style.foreground_pressed
                 } else {
                     style.foreground
                 })
-                .hint_background_color(if is_pressed {
+                .hint_background_color(if button_state.is_pressed() {
                     style.background_pressed
                 } else {
                     style.background
@@ -81,7 +87,10 @@ where
                 .flex_frame()
                 .with_min_height(style.height),
         ))
-        .animated(Animation::ease_out(style.animation_duration), is_pressed)
+        .animated(
+            Animation::ease_out(style.animation_duration),
+            button_state.is_pressed(),
+        )
     })
     .geometry_group()
 }

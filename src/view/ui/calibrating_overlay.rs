@@ -2,10 +2,9 @@ use std::time::Duration;
 
 use buoyant::{transition::Move, view::prelude::*};
 
-use crate::view::{color, font, spacing, ui::AppState};
+use crate::view::{color, font, spacing};
 
-pub fn calibrating_overlay(state: &AppState) -> impl View<color::Color, AppState> {
-    let calibrating = state.external.borrow().calibrating;
+pub fn calibrating_overlay<T>(calibrating: bool) -> impl View<color::Color, T> {
     calibrating
         // If calibrating is true, then render
         .then(|| {

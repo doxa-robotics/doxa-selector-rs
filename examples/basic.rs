@@ -77,8 +77,8 @@ impl doxa_selector::DoxaSelectInterface for DoxaSelectInterfaceImpl {
         })
         .detach();
     }
-    fn calibrating_calibrating(&self) -> std::rc::Rc<std::cell::RefCell<bool>> {
-        self.calibrating.clone()
+    fn calibrating_calibrating(&self) -> bool {
+        *self.calibrating.borrow()
     }
     fn diagnostics_enable(&self) -> bool {
         true
@@ -106,6 +106,8 @@ async fn main(peripherals: Peripherals) {
             peripherals.display,
             [
                 route!(Category::Category1, Robot::route_1),
+                route!(Category::Category1, Robot::route_2),
+                route!(Category::Category1, Robot::route_1),
                 route!(
                     Category::Category2,
                     Robot::route_2,
@@ -119,8 +121,6 @@ async fn main(peripherals: Peripherals) {
                 route!(Category::Category8, Robot::route_2),
                 route!(Category::Category9, Robot::route_1),
                 route!(Category::Category10, Robot::route_2),
-                route!(Category::Category11, Robot::route_1),
-                route!(Category::Category12, Robot::route_2),
             ],
             DoxaSelectInterfaceImpl::default(),
         ))

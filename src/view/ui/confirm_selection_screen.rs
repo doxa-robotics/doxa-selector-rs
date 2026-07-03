@@ -7,11 +7,9 @@ use crate::view::{
 };
 
 pub fn confirm_selection_screen(
-    data: &crate::view::AppData,
-    route_index: usize,
-) -> impl View<color::Color, AppState> + use<'_> {
-    let (route_name, route_description) = data.routes[route_index];
-
+    route_name: &'static str,
+    route_description: &'static str,
+) -> impl View<color::Color, AppState> + use<> {
     VStack::new((
         Text::new("Confirm selection", &*font::MONTSERRAT)
             .with_font_size(font::SIZE_HEADING)

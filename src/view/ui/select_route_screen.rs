@@ -7,11 +7,8 @@ use crate::view::{
 };
 
 pub fn select_route_screen(
-    data: &crate::view::AppData,
-    category_index: usize,
-) -> impl View<color::Color, AppState> + use<'_> {
-    let routes = &data.route_names_map[&category_index];
-
+    routes: &'static [(String, usize)],
+) -> impl View<color::Color, AppState> + use<> {
     ZStack::new((
         VStack::new((
             button::button("Back", ButtonStyle::default(), |state: &mut AppState| {
@@ -28,8 +25,7 @@ pub fn select_route_screen(
             "Select route",
             routes,
             move |state: &mut AppState, route_index: usize| {
-                let global_route_index = routes[route_index].2;
-                state.external.borrow_mut().selection = global_route_index;
+                state.selection.replace(Some(route_index));
                 state.screen = crate::view::ui::Screen::ConfirmSelection;
             },
         ),

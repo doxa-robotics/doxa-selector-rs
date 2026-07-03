@@ -8,50 +8,54 @@ use crate::view::{color, font, spacing};
 
 const CARD_HEIGHT: u32 = 56;
 
-pub fn selector<'a, C: 'a, OnSelectFn>(
-    title: &'a str,
-    items: &'a [(usize, String, usize)],
+/// A generic selector view that displays a list of items and allows the user to select one
+///
+/// Items are displayed in a two-column layout, and on_select is called with the
+/// item's associated ID (the second element of the tuple) when the user selects
+/// an item.
+pub fn selector<C, OnSelectFn>(
+    title: &'static str,
+    items: &'static [(String, usize)],
     on_select: OnSelectFn,
-) -> impl View<color::Color, C> + use<'a, C, OnSelectFn>
+) -> impl View<color::Color, C> + use<C, OnSelectFn>
 where
-    OnSelectFn: Fn(&mut C, usize) + 'a + Copy,
+    OnSelectFn: Fn(&mut C, usize) + Copy,
 {
     ScrollView::new(
         VStack::new((
             Text::new(title, &*font::MONTSERRAT).with_font_size(font::SIZE_HEADING),
-            ForEach::<12>::new_vertical(
+            ForEach::<{ super::MAX_ITEMS }>::new_vertical(
                 // It's a bit hacky, but it works.
                 // To split the categories into two columns, we tell buoyant that
                 // there are only half the number of categories, and then we index
                 // into the original list to get the correct category names.
-                &items[0..(items.len().div_ceil(2))],
-                move |(index, _, _): &(usize, String, usize)| {
-                    let category_name_1 = &items[*index * 2].1;
+                &super::INDICES[0..(items.len().div_ceil(2))],
+                move |i| {
+                    let category_1 = &items[*i * 2];
                     // We're not guaranteed to have a second category if the number of categories is odd
-                    let category_name_2 = items.get(*index * 2 + 1).map(|x| &x.1);
+                    let category_2 = items.get(*i * 2 + 1);
 
                     HStack::new((
                         crate::view::ui::card::card(
-                            category_name_1,
+                            &category_1.0,
                             crate::view::ui::card::CardStyle::default(),
                             move |state: &mut C| {
-                                on_select(state, *index * 2);
+                                on_select(state, category_1.1);
                             },
                         )
                         .flex_frame()
                         .with_ideal_height(CARD_HEIGHT),
-                        match_view!(category_name_2, {
-                            Some(category_name_2) => {
-                                let card_2 = crate::view::ui::card::card(
-                                    category_name_2,
+                        match_view!(category_2, {
+                            Some(category_2) => {
+                                crate::view::ui::card::card(
+                                    &category_2.0,
                                     crate::view::ui::card::CardStyle::default(),
                                     move |state: &mut C| {
-                                        on_select(state, *index * 2 + 1);
+                                        on_select(state, category_2.1);
                                     },
                                 )
                                 .flex_frame()
-                                .with_ideal_height(CARD_HEIGHT);
-                                card_2
+                                .with_ideal_height(CARD_HEIGHT)
                             },
                             None => {
                                 EmptyView

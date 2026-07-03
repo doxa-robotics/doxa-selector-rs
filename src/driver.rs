@@ -41,7 +41,6 @@ impl TouchInputDevice for DisplayTouchDriver<'_> {
         let filtered = if phase == embedded_touch::Phase::Moved {
             let blended = match self.filtered {
                 // Blend the new raw point with the previous filtered point
-                // Apparently this is called a low-pass filter
                 Some(prev) => {
                     let x = (prev.x as f32 + BLEND_FACTOR * (raw.x as f32 - prev.x as f32)) as i32;
                     let y = (prev.y as f32 + BLEND_FACTOR * (raw.y as f32 - prev.y as f32)) as i32;

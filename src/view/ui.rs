@@ -1,88 +1,102 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
+use std::{cell::RefCell, rc::Rc, sync::OnceLock, time::Duration};
 
 use buoyant::{
     transition::{Move, Slide},
     view::prelude::*,
 };
 
-use crate::{view::image, ExternalState, Route};
+use crate::{view::image, Route};
 
 mod bottom_bar;
 mod button;
 mod calibrating_overlay;
 mod card;
 mod confirm_selection_screen;
-mod diagnostics_screen;
+// mod diagnostics_screen;
 mod select_category_screen;
 mod select_route_screen;
 mod selector;
 
-/// Application data shared across views.
+/// Maximum number of items across all screens.
+pub const MAX_ITEMS: usize = 12;
+/// A slice of all possible item indices for use in hacky ForEach usages.
 ///
-/// Will not change after initialization and is intended to be created once and
-/// shared by reference for the duration of the program.
-///
-/// `Clone` is intentionally not implemented to make this shared-ownership model
-/// explicit and to avoid accidentally duplicating the application data, which
-/// is costly in terms of memory.
+/// Used to avoid allocations.
+static INDICES: [usize; MAX_ITEMS] = const {
+    let mut arr = [0; MAX_ITEMS];
+    let mut i = 0;
+    while i < MAX_ITEMS {
+        arr[i] = i;
+        i += 1;
+    }
+    arr
+};
+
+static APP_DATA: OnceLock<DataCache> = OnceLock::new();
+
+fn app_data() -> &'static DataCache {
+    APP_DATA.get().expect("APP_DATA not initialized")
+}
+
 #[derive(Debug)]
-pub(super) struct AppData {
-    /// Vec<(category_index, category_name, category_index)>
-    category_names: Vec<(usize, String, usize)>,
-    /// (category_index) -> Vec<(route_index, route_name, global_route_index)>
-    route_names_map: HashMap<usize, Vec<(usize, String, usize)>>,
+struct DataCache {
+    /// Names of all categories
+    category_names: Vec<(String, usize)>,
+    /// Routes for each category, indexed by category index.
+    ///
+    /// Tuple of (route name, global route index)
+    category_routes: Vec<Vec<(String, usize)>>,
     routes: Vec<(&'static str, &'static str)>,
 }
 
-impl AppData {
+pub struct AppState {
+    /// Current screen
+    pub(super) screen: Screen,
+    /// Interface to the crate user
+    pub interface: Box<dyn crate::DoxaSelectInterface>,
+    /// Whether the gyro is currently calibrating
+    pub(super) gyro_calibrating: bool,
+    /// Index of the currently selected route
+    pub(super) selection: Rc<RefCell<Option<usize>>>,
+    /// Cached diagnostics data
+    diagnostics: Option<Vec<(String, String)>>,
+}
+
+impl AppState {
+    /// Creates a new AppState with the given interface and categories.
+    ///
+    /// Caller must only call this once.
     pub fn new<C: crate::route::Category, R: 'static>(
-        routes: Vec<Route<C, R>>,
-        categories: Vec<C>,
+        selection: Rc<RefCell<Option<usize>>>,
+        interface: impl crate::DoxaSelectInterface + 'static,
+        categories: &[C],
+        routes: &[Route<C, R>],
     ) -> Self {
-        let category_names = categories
-            .iter()
-            .enumerate()
-            .map(|(i, c)| (i, c.to_string(), i))
-            .collect();
-        let mut route_names_map: HashMap<usize, Vec<(usize, String, usize)>> = HashMap::new();
+        let mut category_routes = vec![Vec::new(); categories.len()];
         for (i, route) in routes.iter().enumerate() {
             let category_index = categories
                 .iter()
                 .position(|c| *c == route.category)
-                .expect("Route category not found in categories list.");
-            let entry = route_names_map.entry(category_index).or_default();
-            entry.push((entry.len(), route.name.to_string(), i));
+                .unwrap_or_else(|| panic!("unexpected category"));
+            category_routes[category_index].push((route.name.to_string(), i));
         }
-        Self {
-            category_names,
-            route_names_map,
-            routes: routes.iter().map(|r| (r.name, r.description)).collect(),
-        }
-    }
-}
 
-pub(super) struct AppState {
-    /// Current screen
-    pub screen: Screen,
-    /// Cached diagnostics data
-    diagnostics: Option<Vec<(String, String)>>,
+        let routes = routes.iter().map(|r| (r.name, r.description)).collect();
 
-    /// External state shared with the main DoxaSelect struct
-    pub external: Rc<RefCell<ExternalState>>,
-    /// Interface to the crate user
-    pub interface: Box<dyn crate::DoxaSelectInterface>,
-}
+        APP_DATA
+            .set(DataCache {
+                category_names: categories.iter().map(|s| s.to_string()).zip(0..).collect(),
+                category_routes,
+                routes,
+            })
+            .expect("failed to initialize app. did you do something unsafe with Display?");
 
-impl AppState {
-    pub fn new(
-        external: Rc<RefCell<ExternalState>>,
-        interface: impl crate::DoxaSelectInterface + 'static,
-    ) -> Self {
         Self {
             screen: Screen::default(),
-            external,
-            interface: Box::new(interface),
             diagnostics: None,
+            gyro_calibrating: interface.calibrating_enable() && interface.calibrating_calibrating(),
+            interface: Box::new(interface),
+            selection,
         }
     }
 
@@ -106,10 +120,9 @@ pub(super) enum Screen {
     Diagnostics(Box<Screen>),
 }
 
-pub(super) fn root_view<'a>(
+pub(super) fn root_view(
     state: &AppState,
-    data: &'a AppData,
-) -> impl View<crate::view::color::Color, AppState> + use<'a> {
+) -> impl View<crate::view::color::Color, AppState> + use<> {
     ZStack::new((
         image::LOGO_CROPPED.as_ref().map(|img| {
             Image::new(img)
@@ -133,19 +146,27 @@ pub(super) fn root_view<'a>(
             // conditional rendering.
             ZStack::new((
                 matches!(state.screen, Screen::SelectCategory).then(|| {
-                    select_category_screen::select_category_screen(data).transition(Move::leading())
+                    select_category_screen::select_category_screen(&app_data().category_names)
+                        .transition(Move::leading())
                 }),
                 match state.screen {
                     Screen::SelectRoute(category_index) => Some(
-                        select_route_screen::select_route_screen(data, category_index)
-                            .transition(Move::trailing()),
+                        select_route_screen::select_route_screen(
+                            &app_data().category_routes[category_index],
+                        )
+                        .transition(Move::trailing()),
                     ),
                     _ => None,
                 },
                 matches!(state.screen, Screen::ConfirmSelection).then(|| {
+                    let selection = *state.selection.borrow();
+                    let (route_name, route_description) = selection
+                        .and_then(|i| app_data().routes.get(i))
+                        .expect("missing selection for ConfirmSelection");
+
                     confirm_selection_screen::confirm_selection_screen(
-                        data,
-                        state.external.borrow().selection,
+                        route_name,
+                        route_description,
                     )
                     .transition(Move::top())
                 }),
@@ -155,13 +176,13 @@ pub(super) fn root_view<'a>(
                         .with_infinite_max_height()
                         .with_infinite_max_width()
                 }),
-                matches!(state.screen, Screen::Diagnostics(_)).then(|| {
-                    diagnostics_screen::diagnostics_screen(state).transition(Move::bottom())
-                }),
+                // matches!(state.screen, Screen::Diagnostics(_)).then(|| {
+                //     diagnostics_screen::diagnostics_screen(state).transition(Move::bottom())
+                // }),
             )),
             bottom_bar::bottom_bar(state),
         )),
-        calibrating_overlay::calibrating_overlay(state),
+        calibrating_overlay::calibrating_overlay(state.gyro_calibrating),
     ))
     .animated(
         Animation::ease_in_out(Duration::from_millis(400)),

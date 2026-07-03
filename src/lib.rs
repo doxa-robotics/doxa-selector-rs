@@ -1,4 +1,5 @@
-//! Touchscreen-based autonomous route selector for VEX V5 robots.
+//! `autons`-compatible touchscreen-based autonomous route selector with
+//! animations and Material 3 design.
 #![feature(trait_alias)]
 #![feature(never_type)]
 
@@ -16,13 +17,6 @@ mod view;
 
 pub use route::*;
 
-/// External state shared between the selector's UI and logic.
-#[derive(Debug, Clone, PartialEq, Eq, Ord, PartialOrd)]
-struct ExternalState {
-    calibrating: bool,
-    selection: usize,
-}
-
 pub trait DoxaSelectInterface {
     /// Whether the calibration feature is enabled.
     ///
@@ -36,8 +30,8 @@ pub trait DoxaSelectInterface {
     fn calibrating_calibrate(&mut self) {
         panic!("when calibrating ui is enabled, you must implement calibrating_calibrate");
     }
-    /// Returns a Rc<RefCell<bool>> that indicates whether calibration is in progress.
-    fn calibrating_calibrating(&self) -> Rc<RefCell<bool>> {
+    /// Returns whether calibration is in progress.
+    fn calibrating_calibrating(&self) -> bool {
         panic!("when calibrating ui is enabled, you must implement calibrating_calibrating to return the calibration state");
     }
 
@@ -68,7 +62,7 @@ pub trait DoxaSelectInterface {
 ///
 /// [`SelectCompete`]: autons::compete::SelectCompete
 pub struct DoxaSelect<C: Category, R: 'static> {
-    state: Rc<RefCell<ExternalState>>,
+    selection: Rc<RefCell<Option<usize>>>,
     routes: Vec<Route<C, R>>,
     _task: Task<()>,
 }
@@ -82,6 +76,10 @@ impl<C: Category, R> DoxaSelect<C, R> {
     ) -> Self {
         const {
             assert!(N > 0, "DoxaSelect requires at least one route.");
+            assert!(
+                N <= view::MAX_ITEMS,
+                "DoxaSelect has a maximum route limit (see docs)."
+            );
         }
 
         let categories = {
@@ -94,37 +92,36 @@ impl<C: Category, R> DoxaSelect<C, R> {
             cats
         };
 
-        let state = Rc::new(RefCell::new(ExternalState {
-            selection: 0,
-            calibrating: if interface.calibrating_enable() {
-                *interface.calibrating_calibrating().borrow()
-            } else {
-                false
-            },
-        }));
+        let selection = Rc::new(RefCell::new(None));
+        let state = view::AppState::new(selection.clone(), interface, &categories, &routes);
 
         Self {
-            state: state.clone(),
+            selection,
             routes: routes.to_vec(),
             _task: task::spawn(async move {
-                view::run(display, state, interface, routes.to_vec(), categories).await;
+                view::run(display, state).await;
             }),
         }
     }
 
     /// Programmatically selects an autonomous route by index.
     pub fn select(&mut self, index: usize) {
-        let mut state = self.state.borrow_mut();
-        state.selection = index;
+        self.selection.replace(Some(index));
     }
 }
 
 impl<C: Category, R> Selector<R> for DoxaSelect<C, R> {
     async fn run(&self, robot: &mut R) {
-        {
-            let state = self.state.borrow();
-            (self.routes[state.selection].callback)(robot)
+        let selection = *self.selection.borrow();
+        if let Some(index) = selection {
+            log::info!(
+                "Selected route: {} (index: {})",
+                self.routes[index].name,
+                index
+            );
+            (self.routes[index].callback)(robot).await;
+        } else {
+            log::warn!("No route selected.")
         }
-        .await;
     }
 }

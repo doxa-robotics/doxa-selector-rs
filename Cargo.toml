@@ -13,9 +13,10 @@ compress = true
 
 [dependencies]
 vexide = "0.8.0"
-buoyant = { git = "https://github.com/riley-williams/buoyant.git", rev = "f2f49deb221f1a2d8d601061f346708cc7bb3ed1", features = [
+buoyant = { version = "0.7.0", features = [
   "embedded-graphics",
   "std",
+  "rusttype-fonts",
 ] }
 autons = { version = "0.2.0", default-features = false }
 embedded-graphics = "0.8.1"
