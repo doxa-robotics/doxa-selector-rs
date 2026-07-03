@@ -1,4 +1,4 @@
-use std::{fs, sync::LazyLock};
+use std::sync::LazyLock;
 
 use tinybmp::Bmp;
 
@@ -6,7 +6,7 @@ use super::color;
 
 static SELECTED_BACKGROUND_RAW: LazyLock<Option<Vec<u8>>> = LazyLock::new(|| {
     #[cfg(not(feature = "inline-images"))]
-    match fs::read("selected-background.bmp") {
+    match std::fs::read("selected-background.bmp") {
         Ok(data) => Some(data),
         Err(e) => {
             log::warn!("Failed to read selected-background.bmp: {}", e);
@@ -34,7 +34,7 @@ pub static SELECTED_BACKGROUND: LazyLock<Option<Bmp<color::Color>>> =
 
 static LOGO_CROPPED_RAW: LazyLock<Option<Vec<u8>>> = LazyLock::new(|| {
     #[cfg(not(feature = "inline-images"))]
-    match fs::read("logo-cropped.bmp") {
+    match std::fs::read("logo-cropped.bmp") {
         Ok(data) => Some(data),
         Err(e) => {
             log::warn!("Failed to read logo-cropped.bmp: {}", e);
