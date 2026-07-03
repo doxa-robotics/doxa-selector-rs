@@ -12,7 +12,7 @@ mod button;
 mod calibrating_overlay;
 mod card;
 mod confirm_selection_screen;
-// mod diagnostics_screen;
+mod diagnostics_screen;
 mod select_category_screen;
 mod select_route_screen;
 mod selector;
@@ -176,9 +176,9 @@ pub(super) fn root_view(
                         .with_infinite_max_height()
                         .with_infinite_max_width()
                 }),
-                // matches!(state.screen, Screen::Diagnostics(_)).then(|| {
-                //     diagnostics_screen::diagnostics_screen(state).transition(Move::bottom())
-                // }),
+                matches!(state.screen, Screen::Diagnostics(_)).then(|| {
+                    diagnostics_screen::diagnostics_screen(state).transition(Move::bottom())
+                }),
             )),
             bottom_bar::bottom_bar(state),
         )),
