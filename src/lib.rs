@@ -30,7 +30,7 @@ pub trait DoxaSelectInterface {
     fn calibrating_calibrate(&mut self) {
         panic!("when calibrating ui is enabled, you must implement calibrating_calibrate");
     }
-    /// Returns whether calibration is in progress.
+    /// Returns a bool that indicates whether calibration is in progress.
     fn calibrating_calibrating(&self) -> bool {
         panic!("when calibrating ui is enabled, you must implement calibrating_calibrating to return the calibration state");
     }
@@ -69,18 +69,20 @@ pub struct DoxaSelect<C: Category, R: 'static> {
 
 impl<C: Category, R> DoxaSelect<C, R> {
     /// Creates a new selector from a [`Display`] peripheral and array of routes.
-    pub fn new<const N: usize>(
+    pub fn new(
         display: Display,
-        routes: &[Route<C, R>; N],
+        routes: &[Route<C, R>],
         interface: impl DoxaSelectInterface + 'static,
     ) -> Self {
-        const {
-            assert!(N > 0, "DoxaSelect requires at least one route.");
-            assert!(
-                N <= view::MAX_ITEMS,
-                "DoxaSelect has a maximum route limit (see docs)."
-            );
-        }
+        assert!(
+            !routes.is_empty(),
+            "DoxaSelect requires at least one route."
+        );
+        assert!(
+            routes.len() <= view::MAX_ITEMS,
+            "DoxaSelect has a maximum route limit of {} routes",
+            view::MAX_ITEMS
+        );
 
         let categories = {
             let mut cats = routes
