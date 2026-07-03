@@ -1,7 +1,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use autons::prelude::*;
-use doxa_selector::{route, DoxaSelect};
+use doxa_selector::{DoxaSelect, route};
 use vexide::prelude::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

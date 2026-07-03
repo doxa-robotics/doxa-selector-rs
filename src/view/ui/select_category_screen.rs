@@ -1,6 +1,6 @@
 use buoyant::view::View;
 
-use crate::view::{color, AppState};
+use crate::view::{AppState, color};
 
 pub fn select_category_screen(
     category_names: &'static [(String, usize)],

@@ -1,9 +1,8 @@
-use buoyant::view::{prelude::ViewModifier, EmptyView, VStack, View, ZStack};
+use buoyant::view::{EmptyView, VStack, View, ZStack, prelude::ViewModifier};
 
 use crate::view::{
-    color,
+    AppState, color,
     ui::button::{self, ButtonStyle},
-    AppState,
 };
 
 pub fn select_route_screen(

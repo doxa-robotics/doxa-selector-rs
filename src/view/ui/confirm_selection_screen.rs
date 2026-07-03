@@ -1,9 +1,8 @@
-use buoyant::view::{prelude::ViewModifier, shape::RoundedRectangle, HStack, Text, VStack, View};
+use buoyant::view::{HStack, Text, VStack, View, prelude::ViewModifier, shape::RoundedRectangle};
 
 use crate::view::{
-    color, font, spacing,
+    AppState, color, font, spacing,
     ui::button::{self, ButtonStyle},
-    AppState,
 };
 
 pub fn confirm_selection_screen(

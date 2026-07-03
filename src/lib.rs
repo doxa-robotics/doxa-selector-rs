@@ -32,7 +32,9 @@ pub trait DoxaSelectInterface {
     }
     /// Returns a bool that indicates whether calibration is in progress.
     fn calibrating_calibrating(&self) -> bool {
-        panic!("when calibrating ui is enabled, you must implement calibrating_calibrating to return the calibration state");
+        panic!(
+            "when calibrating ui is enabled, you must implement calibrating_calibrating to return the calibration state"
+        );
     }
 
     /// Whether the diagnostics screen is enabled.
@@ -46,7 +48,9 @@ pub trait DoxaSelectInterface {
     ///
     /// There is a maximum of 16 entries.
     fn diagnostics_diagnostics(&self) -> Vec<(String, String)> {
-        panic!("when diagnostics ui is enabled, you must implement diagnostics_diagnostics to return diagnostics");
+        panic!(
+            "when diagnostics ui is enabled, you must implement diagnostics_diagnostics to return diagnostics"
+        );
     }
     /// Whether the diagnostics screen should use a compact layout.
     fn diagnostics_compact(&self) -> bool {

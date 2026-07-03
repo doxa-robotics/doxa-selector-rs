@@ -1,4 +1,4 @@
-use embedded_touch::{traits::TouchInputDevice, Touch, TouchPoint};
+use embedded_touch::{Touch, TouchPoint, traits::TouchInputDevice};
 
 // Blend factor for filtering touch input
 const BLEND_FACTOR: f32 = 0.25;
