@@ -147,14 +147,14 @@ pub(super) fn root_view(
             ZStack::new((
                 matches!(state.screen, Screen::SelectCategory).then(|| {
                     select_category_screen::select_category_screen(&app_data().category_names)
-                        .transition(Move::leading())
+                        .transition(Slide::trailing())
                 }),
                 match state.screen {
                     Screen::SelectRoute(category_index) => Some(
                         select_route_screen::select_route_screen(
                             &app_data().category_routes[category_index],
                         )
-                        .transition(Move::trailing()),
+                        .transition(Slide::trailing()),
                     ),
                     _ => None,
                 },
@@ -168,7 +168,7 @@ pub(super) fn root_view(
                         route_name,
                         route_description,
                     )
-                    .transition(Move::top())
+                    .transition(Slide::trailing())
                 }),
                 matches!(state.screen, Screen::Confirmed).then(|| {
                     EmptyView
