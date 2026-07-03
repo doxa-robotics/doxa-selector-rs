@@ -32,6 +32,7 @@ pub fn confirm_selection_screen(
         ),
         HStack::new((
             button::button("Cancel", ButtonStyle::large(), |state: &mut AppState| {
+                state.selection.replace(None);
                 state.screen = crate::view::ui::Screen::SelectCategory;
             }),
             button::button(

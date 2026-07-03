@@ -15,6 +15,7 @@ pub fn bottom_bar(state: &AppState) -> impl View<color::Color, AppState> {
                 "Change route",
                 ButtonStyle::default(),
                 |state: &mut AppState| {
+                    state.selection.replace(None);
                     state.screen = crate::view::ui::Screen::SelectCategory;
                 },
             ),
