@@ -104,7 +104,7 @@ async fn main(peripherals: Peripherals) {
     robot
         .compete(DoxaSelect::new(
             peripherals.display,
-            [
+            &[
                 route!(Category::Category1, Robot::route_1),
                 route!(Category::Category1, Robot::route_2),
                 route!(Category::Category1, Robot::route_1),

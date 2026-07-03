@@ -71,7 +71,7 @@ impl<C: Category, R> DoxaSelect<C, R> {
     /// Creates a new selector from a [`Display`] peripheral and array of routes.
     pub fn new<const N: usize>(
         display: Display,
-        routes: [Route<C, R>; N],
+        routes: &[Route<C, R>; N],
         interface: impl DoxaSelectInterface + 'static,
     ) -> Self {
         const {
@@ -93,7 +93,7 @@ impl<C: Category, R> DoxaSelect<C, R> {
         };
 
         let selection = Rc::new(RefCell::new(None));
-        let state = view::AppState::new(selection.clone(), interface, &categories, &routes);
+        let state = view::AppState::new(selection.clone(), interface, &categories, routes);
 
         Self {
             selection,
