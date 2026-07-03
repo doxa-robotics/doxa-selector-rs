@@ -5,7 +5,7 @@ use buoyant::{
     view::prelude::*,
 };
 
-use crate::{view::image, Route};
+use crate::{Route, view::image};
 
 mod bottom_bar;
 mod button;
@@ -131,7 +131,7 @@ pub(super) fn root_view(
                 .with_infinite_max_height()
                 .with_infinite_max_width()
         }),
-        if matches!(state.screen, Screen::Confirmed) {
+        if matches!(state.screen.clone(), Screen::Confirmed) {
             image::SELECTED_BACKGROUND
                 .as_ref()
                 .map(|img| Image::new(img).flex_frame())
@@ -145,7 +145,7 @@ pub(super) fn root_view(
             // animations correctly, we just stack everything and use
             // conditional rendering.
             ZStack::new((
-                matches!(state.screen, Screen::SelectCategory).then(|| {
+                matches!(state.screen.clone(), Screen::SelectCategory).then(|| {
                     select_category_screen::select_category_screen(&app_data().category_names)
                         .transition(Slide::trailing())
                 }),
@@ -158,7 +158,7 @@ pub(super) fn root_view(
                     ),
                     _ => None,
                 },
-                matches!(state.screen, Screen::ConfirmSelection).then(|| {
+                matches!(state.screen.clone(), Screen::ConfirmSelection).then(|| {
                     let selection = *state.selection.borrow();
                     let (route_name, route_description) = selection
                         .and_then(|i| app_data().routes.get(i))
@@ -170,13 +170,13 @@ pub(super) fn root_view(
                     )
                     .transition(Slide::trailing())
                 }),
-                matches!(state.screen, Screen::Confirmed).then(|| {
+                matches!(state.screen.clone(), Screen::Confirmed).then(|| {
                     EmptyView
                         .flex_frame()
                         .with_infinite_max_height()
                         .with_infinite_max_width()
                 }),
-                matches!(state.screen, Screen::Diagnostics(_)).then(|| {
+                matches!(state.screen.clone(), Screen::Diagnostics(_)).then(|| {
                     diagnostics_screen::diagnostics_screen(state).transition(Move::bottom())
                 }),
             )),
@@ -186,7 +186,7 @@ pub(super) fn root_view(
     ))
     .animated(
         Animation::ease_in_out(Duration::from_millis(400)),
-        match state.screen {
+        match state.screen.clone() {
             Screen::SelectCategory => 0,
             Screen::SelectRoute(_) => 1,
             Screen::ConfirmSelection => 2,

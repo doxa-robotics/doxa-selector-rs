@@ -1,12 +1,11 @@
 use buoyant::view::{
-    prelude::ViewModifier, scroll_view::ScrollDirection, shape::RoundedRectangle, ForEach, HStack,
-    ScrollView, Spacer, Text, VStack, View,
+    ForEach, HStack, ScrollView, Spacer, Text, VStack, View, prelude::ViewModifier,
+    scroll_view::ScrollDirection, shape::RoundedRectangle,
 };
 
 use crate::view::{
-    color, font, spacing,
+    AppState, color, font, spacing,
     ui::button::{self, ButtonStyle},
-    AppState,
 };
 
 // This screen is very inefficient and bleeds memory, but it should be okay since
@@ -15,7 +14,9 @@ use crate::view::{
 // This is because we must return a static lifetime from the function, but the
 // diagnostics data is dynamic.
 
-pub fn diagnostics_screen(state: &crate::view::AppState) -> impl View<color::Color, AppState> {
+pub fn diagnostics_screen(
+    state: &crate::view::AppState,
+) -> impl View<color::Color, AppState> + use<> {
     let diagnostics = state
         .diagnostics
         .clone()

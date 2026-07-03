@@ -3,12 +3,12 @@ use buoyant::{match_view, view::prelude::*};
 use crate::view::{
     color, font, spacing,
     ui::{
-        button::{self, ButtonStyle},
         AppState, Screen,
+        button::{self, ButtonStyle},
     },
 };
 
-pub fn bottom_bar(state: &AppState) -> impl View<color::Color, AppState> {
+pub fn bottom_bar(state: &AppState) -> impl View<color::Color, AppState> + use<> {
     HStack::new((
         match_view!(state.screen, {
             Screen::Confirmed => button::button(
